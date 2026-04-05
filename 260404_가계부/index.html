@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FamPaycle - 가족 스마트 가계부</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Chart.js for data visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Onboarding View -->
+    <div id="view-onboarding" class="view hidden">
+      <div class="onboarding-content">
+        <h1 class="logo-title">FamPaycle</h1>
+        <p class="subtitle">우리 가족을 위한 슬기로운 예산 관리</p>
+        
+        <div class="family-selector">
+          <h2>가족 형태를 선택해주세요</h2>
+          <div class="options">
+            <button class="option-btn" data-type="1">1인 가구</button>
+            <button class="option-btn" data-type="2">커플 / 2인 가구</button>
+            <button class="option-btn" data-type="3">3인 이상 가구</button>
+          </div>
+        </div>
+        
+        <div class="invite-section hidden" id="invite-section">
+          <p>공동 관리를 위한 가족을 초대해볼까요?</p>
+          <button class="btn-primary" id="btn-invite">초대 링크 복사하기</button>
+          <button class="btn-secondary" id="btn-start">건너뛰고 시작하기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Dashboard View -->
+    <div id="view-dashboard" class="view active">
+      <!-- Header -->
+      <header class="top-header">
+        <div class="header-user">
+          <div class="avatar">👨‍👩‍👧</div>
+          <span class="greeting">반가워요, 우리가족!</span>
+        </div>
+        <button class="btn-icon">🔔</button>
+      </header>
+
+      <div class="scroll-area">
+        <!-- Family Tab -->
+        <div id="tab-family" class="tab-content active">
+          
+          <!-- Summary Card -->
+          <div class="summary-card glass">
+            <h3 style="display:flex; justify-content:space-between; align-items:center;">
+              이번 달 생활비 총 지출
+              <button id="btn-edit-budget" class="btn-icon" style="font-size:14px; padding:4px;">✏️ 예산 설정</button>
+            </h3>
+            <div class="total-amount" id="ui-total-spent">0<span class="currency">원</span></div>
+            
+            <div class="progress-box">
+              <div class="progress-labels">
+                <span id="ui-budget-remain-percent">남은 예산 (100%)</span>
+                <span id="ui-budget-remain-amt">0원</span>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="ui-budget-bar" style="width: 0%; transition: width 0.5s ease;"></div>
+              </div>
+            </div>
+            
+            <!-- AI Budget Feedback -->
+            <div class="ai-feedback alert-warning" id="ui-budget-feedback">
+              <span class="icon">💡</span>
+              <p>생활비 예산을 설정하고 똑똑하게 지출을 관리해보세요.</p>
+            </div>
+          </div>
+
+          <!-- Comparison Card -->
+          <div class="comparison-card" id="ui-consumption-report">
+            <h4>📊 우리 가족 소비 리포트</h4>
+            <p id="ui-report-text">데이터를 분석하고 있습니다...</p>
+          </div>
+
+          <!-- Chart Area -->
+          <div class="chart-container glass">
+            <h4>카테고리별 지출 비율</h4>
+            <div class="chart-wrapper">
+              <canvas id="categoryChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Recent Transactions -->
+          <div class="transaction-list">
+            <div class="list-header">
+              <h4>최근 소비 내역</h4>
+              <button class="btn-text" id="btn-see-all-tx">전체보기</button>
+            </div>
+            <div class="tx-item">
+              <div class="tx-icon">🛒</div>
+              <div class="tx-info">
+                <span class="tx-name">이마트 (영수증 자동인식)</span>
+                <span class="tx-date">오늘 14:30 • 식재료 외</span>
+              </div>
+              <div class="tx-amount">-125,000원</div>
+              <button class="btn-emoji">👍</button>
+            </div>
+            <div class="tx-item">
+              <div class="tx-icon">⛽</div>
+              <div class="tx-info">
+                <span class="tx-name">SK주유소</span>
+                <span class="tx-date">어제 09:15 • 교통비</span>
+              </div>
+              <div class="tx-amount">-50,000원</div>
+              <button class="btn-emoji">😐</button>
+            </div>
+          </div>
+        </div>
+      </div> <!-- End Scroll Area -->
+    </div>
+
+    <!-- Analytics / Report View -->
+    <div id="view-analytics" class="view hidden">
+      <header class="top-header">
+        <div class="header-user">
+          <span class="greeting">📊 이번 주 소비 리포트</span>
+        </div>
+      </header>
+      <div class="scroll-area">
+        <div class="summary-card glass">
+          <h3>지난 주 대비 총 지출</h3>
+          <div class="total-amount">-12%<span class="currency">절약했어요!</span></div>
+          <p class="sub-text">가족 모두가 식비를 아낀 덕분입니다 🎉</p>
+        </div>
+        <div class="comparison-card" style="margin-top:20px;">
+          <h4>상세 분석</h4>
+          <p>고정비 비중: 45%<br>변동비 비중: 55%</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Goals / Gamification View -->
+    <div id="view-goals" class="view hidden">
+      <header class="top-header">
+        <div class="header-user">
+          <span class="greeting">🏆 우리가족 목표</span>
+        </div>
+      </header>
+      <div class="scroll-area">
+        <div class="summary-card glass" style="text-align: center;">
+          <h3 style="font-size:18px;">여름휴가 여행자금 모으기</h3>
+          <div style="font-size:48px; margin: 16px 0;">🏖️</div>
+          <div class="progress-box">
+            <div class="progress-labels">
+              <span>달성률 (65%)</span>
+              <span>1,300,000원</span>
+            </div>
+            <div class="progress-bar-bg" style="height:12px;">
+              <div class="progress-bar-fill" style="width: 65%;"></div>
+            </div>
+          </div>
+          <button class="btn-primary" id="btn-cheer" style="margin-top:16px; position:relative; overflow:hidden;">가족 응원하기 👏</button>
+        </div>
+        
+        <h4 style="margin:24px 0 12px;">획득한 뱃지</h4>
+        <div style="display:flex; gap:12px;">
+          <div style="background:var(--surface-color); padding:16px; border-radius:50%; font-size:32px;">🌱</div>
+          <div style="background:var(--surface-color); padding:16px; border-radius:50%; font-size:32px;">🥈</div>
+          <div style="background:rgba(255,255,255,0.05); padding:16px; border-radius:50%; font-size:32px; filter:grayscale(1);">👑</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings View -->
+    <div id="view-settings" class="view hidden">
+      <header class="top-header">
+        <div class="header-user">
+          <span class="greeting">⚙️ 설정</span>
+        </div>
+      </header>
+      <div class="scroll-area">
+        <div class="options">
+          <button class="option-btn" id="opt-ai" style="border-color: var(--primary-color);">🧠 고정밀 AI 분석 연동</button>
+          <button class="option-btn" id="opt-family">가족 구성원 관리 👨‍👩‍👧</button>
+          <button class="option-btn" id="opt-finance">마이데이터 금융 연동 🏦</button>
+          <button class="option-btn" id="opt-privacy">프라이버시 및 자유예산 설정 🔒</button>
+          <button class="option-btn" id="opt-noti">알림 설정 🔔</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sub-View: AI Settings -->
+    <div id="view-settings-ai" class="view hidden" style="background-color: var(--bg-color); z-index: 10;">
+      <header class="top-header" style="justify-content: flex-start; gap: 16px;">
+        <button class="btn-icon btn-back-settings">⬅️</button>
+        <span class="greeting">영수증 AI 분석 엔진 설정</span>
+      </header>
+      <div class="scroll-area">
+        <div class="summary-card glass" style="margin-bottom:20px;">
+          <h3 style="color:var(--primary-color); font-size:16px;">초정밀 구글 Gemini 분석 활성화 🧠</h3>
+          <p style="font-size:13px; color:var(--text-muted); margin-top:8px; line-height:1.5;">
+            스마트폰 성능에 의존하지 않고 강력한 구글의 최신 멀티모달 AI(Gemini 2.5 Flash)를 사용하여 다량의 영수증 품목을 각각 아주 빠르고 정확하게 쪼개서 분할 등록합니다.<br><br>
+            아래에 본인의 Google AI Studio API Key를 입력해주세요. 이 키는 해킹 방지를 위해 고객님의 휴대폰(브라우저 캐시)에만 안전하게 보관됩니다.
+          </p>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <label style="font-size:14px; font-weight:600;">Google Gemini API Key (AIza...)</label>
+          <input type="password" id="input-openai-key" placeholder="AIzaSy..." style="padding:16px; border-radius:12px; border:1px solid var(--glass-border); background:var(--surface-color); color:var(--text-main); font-size:14px; width:100%;">
+          <button class="btn-primary" id="btn-save-ai-key" style="margin-top:8px; padding:16px;">제미나이 연동 키 저장하기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sub-View: Family Management -->
+    <div id="view-settings-family" class="view hidden" style="background-color: var(--bg-color); z-index: 10;">
+      <header class="top-header" style="justify-content: flex-start; gap: 16px;">
+        <button class="btn-icon btn-back-settings">⬅️</button>
+        <span class="greeting">가족 구성원 관리</span>
+      </header>
+      <div class="scroll-area">
+        <div class="transaction-list">
+          <div class="tx-item">
+            <div class="tx-icon" style="font-size:24px;">👩</div>
+            <div class="tx-info"><span class="tx-name">엄마 (관리자)</span></div>
+          </div>
+          <div class="tx-item">
+            <div class="tx-icon" style="font-size:24px;">👨</div>
+            <div class="tx-info"><span class="tx-name">아빠</span></div>
+          </div>
+          <div class="tx-item">
+            <div class="tx-icon" style="font-size:24px;">👧</div>
+            <div class="tx-info"><span class="tx-name">딸</span><span class="tx-date">열람 제한 모드</span></div>
+          </div>
+        </div>
+        <button class="btn-primary" style="margin-top:24px; padding: 12px; font-size:15px; width:100%;">초대 링크 복사하기 🔗</button>
+      </div>
+    </div>
+
+    <!-- Sub-View: Finance Integration -->
+    <div id="view-settings-finance" class="view hidden" style="background-color: var(--bg-color); z-index: 10;">
+      <header class="top-header" style="justify-content: flex-start; gap: 16px;">
+        <button class="btn-icon btn-back-settings">⬅️</button>
+        <span class="greeting">마이데이터 금융 연동</span>
+      </header>
+      <div class="scroll-area">
+        <div class="list-header" style="margin-bottom:8px;"><h4>연결된 은행 / 카드</h4></div>
+        <div class="transaction-list">
+          <div class="tx-item">
+            <div class="tx-info"><span class="tx-name">국민 생활비 카드</span></div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="tx-item">
+            <div class="tx-info"><span class="tx-name">신한 가족 통장</span></div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="tx-item">
+            <div class="tx-info"><span class="tx-name">토스뱅크 모임통장</span></div>
+            <label class="toggle-switch">
+              <input type="checkbox">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+        <button class="btn-secondary" style="margin-top:24px; padding: 12px; font-size:15px; width:100%;">새로운 금융기관 연결 +</button>
+      </div>
+    </div>
+
+    <!-- Sub-View: Privacy -->
+    <div id="view-settings-privacy" class="view hidden" style="background-color: var(--bg-color); z-index: 10;">
+      <header class="top-header" style="justify-content: flex-start; gap: 16px;">
+        <button class="btn-icon btn-back-settings">⬅️</button>
+        <span class="greeting">프라이버시 설정</span>
+      </header>
+      <div class="scroll-area">
+        <div class="comparison-card" style="margin-bottom:20px;">
+          <h4>개인 예산 블라인드</h4>
+          <p style="margin-top:4px;">체크된 항목은 가족 장부에 표시되지 않고 개인 자유예산으로만 관리됩니다.</p>
+        </div>
+        <div class="transaction-list">
+          <div class="tx-item">
+            <div class="tx-info"><span class="tx-name">비상금 계좌 (우리은행)</span></div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="tx-item">
+            <div class="tx-info"><span class="tx-name">개인 용돈 카드 (현대)</span></div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sub-View: Notifications -->
+    <div id="view-settings-noti" class="view hidden" style="background-color: var(--bg-color); z-index: 10;">
+      <header class="top-header" style="justify-content: flex-start; gap: 16px;">
+        <button class="btn-icon btn-back-settings">⬅️</button>
+        <span class="greeting">알림 설정</span>
+      </header>
+      <div class="scroll-area">
+        <div class="transaction-list">
+          <div class="tx-item">
+            <div class="tx-info">
+              <span class="tx-name">예산 초과 위험 경고</span>
+              <span class="tx-date">생활비 80% 소진 시 푸시 발송</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="tx-item">
+            <div class="tx-info">
+              <span class="tx-name">수익/지출 주간 리포트</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="tx-item">
+            <div class="tx-info">
+              <span class="tx-name">가족 응원/이모지 알림</span>
+              <span class="tx-date">새로운 반응이 달리면 알림</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- All Transactions View -->
+    <div id="view-transactions" class="view hidden" style="background-color: var(--bg-color); z-index: 10;">
+      <header class="top-header" style="justify-content: flex-start; gap: 16px;">
+        <button class="btn-icon" id="btn-back-tx">⬅️</button>
+        <span class="greeting">전체 소비 내역</span>
+      </header>
+      
+      <!-- Monthly Filter UI -->
+      <div class="month-filter glass" style="display:flex; justify-content:space-between; align-items:center; padding:12px 20px; margin: 10px 20px; border-radius:12px;">
+        <button id="btn-prev-month" class="btn-icon" style="padding:4px;">◀️</button>
+        <h3 id="current-month-label" style="margin:0; font-size:16px;">이번 달</h3>
+        <button id="btn-next-month" class="btn-icon" style="padding:4px;">▶️</button>
+      </div>
+
+      <div class="scroll-area">
+        <div class="transaction-list">
+          <div class="tx-item">
+            <div class="tx-icon">🛒</div>
+            <div class="tx-info"><span class="tx-name">이마트 (영수증 자동인식)</span><span class="tx-date">오늘 14:30 • 식재료 외</span></div>
+            <div class="tx-amount">-125,000원</div>
+            <button class="btn-emoji">👍</button>
+          </div>
+          <div class="tx-item">
+            <div class="tx-icon">⛽</div>
+            <div class="tx-info"><span class="tx-name">SK주유소</span><span class="tx-date">어제 09:15 • 교통비</span></div>
+            <div class="tx-amount">-50,000원</div>
+            <button class="btn-emoji">😐</button>
+          </div>
+          <div class="tx-item">
+            <div class="tx-icon">☕</div>
+            <div class="tx-info"><span class="tx-name">스타벅스</span><span class="tx-date">4월 2일 13:00 • 식비</span></div>
+            <div class="tx-amount">-9,000원</div>
+            <button class="btn-emoji">❤️</button>
+          </div>
+          <div class="tx-item">
+            <div class="tx-icon">🏥</div>
+            <div class="tx-info"><span class="tx-name">서울내과의원</span><span class="tx-date">4월 1일 10:20 • 건강</span></div>
+            <div class="tx-amount">-12,400원</div>
+            <button class="btn-emoji">😐</button>
+          </div>
+          <div class="tx-item">
+            <div class="tx-icon">📱</div>
+            <div class="tx-info"><span class="tx-name">SKT 통신비</span><span class="tx-date">3월 31일 18:00 • 주거/통신</span></div>
+            <div class="tx-amount">-54,000원</div>
+            <button class="btn-emoji">🤔</button>
+          </div>
+          <div class="tx-item">
+            <div class="tx-icon">🚕</div>
+            <div class="tx-info"><span class="tx-name">카카오T</span><span class="tx-date">3월 30일 23:45 • 교통비</span></div>
+            <div class="tx-amount">-8,500원</div>
+            <button class="btn-emoji">👎</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transaction Detail Modal -->
+    <div id="tx-detail-modal" class="overlay hidden" style="z-index: 100; justify-content:center; align-items:center; padding:20px;">
+      <div class="summary-card glass" style="width: 100%; max-width: 400px; padding: 24px;">
+        <h3 id="modal-tx-name" style="margin-bottom: 12px; font-size: 18px; color:var(--text-main);">상품명</h3>
+        <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 16px;" id="modal-tx-meta">날짜 • 카테고리</p>
+        <div style="font-size: 24px; font-weight: 700; margin-bottom: 24px; color: var(--primary-color);" id="modal-tx-amt">0원</div>
+        
+        <div style="background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px; font-size:13px; text-align: left; margin-bottom:20px;">
+          <strong style="color: var(--text-main);">🔹 결제 상세정보</strong><br><br>
+          • <span style="color:var(--text-muted);">AI 등록 여부:</span> <span id="modal-tx-ai">스마트 인식</span><br>
+          • <span style="color:var(--text-muted);">결제 일시:</span> <span id="modal-tx-timestamp">2024년 4월 4일</span><br>
+          • <span style="color:var(--text-muted);">결제 수단:</span> <span id="modal-tx-method">수동 입력</span><br>
+          • <span style="color:var(--text-muted);">가족 반응:</span> <span id="modal-tx-emoji">👍</span>
+        </div>
+        
+        <button id="btn-close-modal" class="btn-primary" style="width: 100%; padding:14px; font-size:16px;">닫기</button>
+      </div>
+    </div>
+
+    <!-- OCR Loading Overlay -->
+    <div id="ocr-overlay" class="overlay hidden">
+      <div class="ocr-modal glass">
+        <div class="scan-animation"></div>
+        <p id="ocr-status-text">AI가 영수증의 글자를<br>스캔하여 분석하고 있습니다...</p>
+        <div id="ocr-progress" style="margin-top: 10px; font-weight: bold; font-size: 20px; color: var(--primary-color);">0%</div>
+      </div>
+    </div>
+
+    <!-- Add Action Modal -->
+    <div id="add-action-modal" class="overlay hidden" style="z-index: 50; align-items: flex-end; padding-bottom: 20px;">
+      <div class="action-sheet glass" style="width: 100%; max-width: 400px; padding: 16px; border-radius: 20px; display: flex; flex-direction: column; gap: 12px; margin: 0 16px; animation: slideUp 0.3s ease-out;">
+        <button id="btn-action-scan" class="btn-primary" style="background-color: var(--primary-color);">📸 스마트 영수증 스캔</button>
+        <button id="btn-action-manual" class="btn-secondary" style="background-color: var(--surface-color); color: var(--text-main); border: 1px solid var(--glass-border); margin-bottom: 0;">✏️ 수동 지출 입력</button>
+        <button id="btn-action-cancel" class="btn-secondary" style="margin-top: 8px; border: none; margin-bottom: 0;">취소</button>
+      </div>
+    </div>
+
+    <!-- Manual Entry Modal -->
+    <div id="manual-entry-modal" class="overlay hidden" style="z-index: 60; justify-content:center; align-items:center; padding:20px;">
+      <div class="summary-card glass" style="width: 100%; max-width: 400px; padding: 24px;">
+        <h3 style="margin-bottom: 16px; font-size: 18px; color:var(--text-main); text-align:center;">수동 지출 입력</h3>
+        
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div>
+            <label style="font-size:13px; color:var(--text-muted); margin-bottom:4px; display:block;">결제명 (가맹점)</label>
+            <input type="text" id="manual-name" placeholder="예: 스타벅스 강남점" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--glass-border); background:var(--surface-color); color:var(--text-main);">
+          </div>
+          <div>
+            <label style="font-size:13px; color:var(--text-muted); margin-bottom:4px; display:block;">금액</label>
+            <input type="number" id="manual-amount" placeholder="예: 5000" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--glass-border); background:var(--surface-color); color:var(--text-main);">
+          </div>
+          <div>
+            <label style="font-size:13px; color:var(--text-muted); margin-bottom:4px; display:block;">카테고리</label>
+            <select id="manual-category" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--glass-border); background:var(--surface-color); color:var(--text-main);">
+              <option value="식비">식비 🍕</option>
+              <option value="잡화/마트">잡화/마트 🛒</option>
+              <option value="교통비">교통비 🚕</option>
+              <option value="건강/의료">건강/의료 🏥</option>
+              <option value="주거/통신">주거/통신 📱</option>
+              <option value="문화/여가">문화/여가 🎬</option>
+              <option value="미분류 지출">미분류 지출 📄</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:13px; color:var(--text-muted); margin-bottom:4px; display:block;">결제 일시</label>
+            <input type="datetime-local" id="manual-datetime" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--glass-border); background:var(--surface-color); color:var(--text-main); color-scheme: dark;">
+          </div>
+        </div>
+
+        <div style="display:flex; gap:12px; margin-top:24px;">
+          <button id="btn-manual-cancel" class="btn-secondary" style="flex:1; margin-bottom:0;">취소</button>
+          <button id="btn-manual-save" class="btn-primary" style="flex:1; margin-bottom:0;">등록</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation (Global) -->
+    <nav class="bottom-nav">
+      <button class="nav-item active">
+        <span class="icon">🏠</span>
+        <span>홈</span>
+      </button>
+      <button class="nav-item">
+        <span class="icon">📊</span>
+        <span>분석</span>
+      </button>
+      
+      <!-- Action Button (OCR/Add) centered in nav -->
+      <button class="btn-fab" id="btn-add-receipt">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+      </button>
+      <input type="file" id="receipt-upload" accept="image/*" capture="environment" style="display:none;">
+
+      <button class="nav-item">
+        <span class="icon">🏆</span>
+        <span>목표</span>
+      </button>
+      <button class="nav-item">
+        <span class="icon">⚙️</span>
+        <span>설정</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.10.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.10.0/firebase-firestore-compat.js"></script>
+  
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
